@@ -3,30 +3,33 @@ title: Cerebras OpenAI
 description: Learn how to use Cerebras OpenAI with Agno.
 ---
 
-## OpenAI-Compatible Integration
+[Cerebras Inference](https://inference-docs.cerebras.ai/introduction) provides high-speed, low-latency AI model inference powered by Cerebras Wafer-Scale Engines and CS-3 systems. Agno integrates with Cerebras through an OpenAI-compatible interface, making it easy to use with tools and libraries that expect the OpenAI API.
 
-Cerebras can also be used via an OpenAI-compatible interface, making it easy to integrate with tools and libraries that expect the OpenAI API.
+## Prerequisites
 
-### Using the OpenAI-Compatible Class
+To use Cerebras with the OpenAI-compatible interface, you need to:
+
+1. **Install the required packages:**
+   ```shell
+   pip install openai
+   ```
+
+2. **Set your API key:**
+   The OpenAI SDK expects your API key to be available as an environment variable:
+   ```shell
+   export CEREBRAS_API_KEY=your_api_key_here
+   ```
+
+## Basic Usage
 
 The `CerebrasOpenAI` class provides an OpenAI-style interface for Cerebras models:
-
-First, install openai:
-
-```shell
-pip install openai
-```
-
 
 ```python
 from agno.agent import Agent
 from agno.models.cerebras import CerebrasOpenAI
 
 agent = Agent(
-    model=CerebrasOpenAI(
-        id="llama-4-scout-17b-16e-instruct",  # Model ID to use
-        # base_url="https://api.cerebras.ai", # Optional: default endpoint for Cerebras
-    ),
+    model=CerebrasOpenAI(id="llama-3.3-70b"),
     markdown=True,
 )
 
@@ -34,17 +37,69 @@ agent = Agent(
 agent.print_response("write a two sentence horror story")
 ```
 
-### Configuration Options
+## Supported Models
+
+Cerebras currently supports the following production models (see [docs](https://inference-docs.cerebras.ai/models) for the latest list):
+
+| Model Name       | Model ID        | Parameters  | Speed (tokens/s) |
+| :--------------- | :-------------- | :---------- | :--------------- |
+| Llama 3.1 8B     | `llama3.1-8b`   | 8 billion   | ~2200            |
+| Llama 3.3 70B    | `llama-3.3-70b` | 70 billion  | ~2100            |
+| OpenAI GPT OSS   | `gpt-oss-120b`  | 120 billion | ~3000            |
+| Qwen 3 32B       | `qwen-3-32b`    | 32 billion  | ~2600            |
+
+## Configuration Options
 
 The `CerebrasOpenAI` class accepts the following parameters:
 
-| Parameter   | Type         | Description                                                    | Default                        |
-| ----------- | ------------ | -------------------------------------------------------------- | ------------------------------ |
-| `id`        | str          | Model identifier (e.g., "llama-4-scout-17b-16e-instruct")      | **Required**                   |
-| `name`      | str          | Display name for the model                                     | "Cerebras"                     |
-| `provider`  | str          | Provider name                                                  | "Cerebras"                     |
-| `api_key`   | str          | API key (falls back to CEREBRAS_API_KEY environment variable)  | None                           |
-| `base_url`  | str          | URL of the Cerebras OpenAI-compatible endpoint                 | "https://api.cerebras.ai"      |
+| Parameter  | Type         | Description                                                   | Default                   |
+| :--------- | :----------- | :------------------------------------------------------------ | :------------------------ |
+| `id`       | str          | Model identifier (e.g., "llama-3.3-70b")                      | **Required**              |
+| `name`     | str          | Display name for the model                                    | "Cerebras"                |
+| `provider` | str          | Provider name                                                 | "Cerebras"                |
+| `api_key`  | str          | API key (falls back to `CEREBRAS_API_KEY` env var)            | None                      |
+| `base_url` | str          | URL of the Cerebras OpenAI-compatible endpoint                | "https://api.cerebras.ai" |
 
-### Examples
-- View more examples [here](../examples/models/cerebras_openai). 
+### Example with Custom Parameters
+
+```python
+from agno.agent import Agent
+from agno.models.cerebras import CerebrasOpenAI
+
+agent = Agent(
+    model=CerebrasOpenAI(
+        id="llama-3.3-70b",
+        base_url="https://api.cerebras.ai/v1"
+    ),
+    markdown=True
+)
+
+agent.print_response("Explain quantum computing in simple terms")
+```
+
+### Example with API Key
+
+If you need to pass the API key directly instead of using an environment variable:
+
+```python
+from agno.agent import Agent
+from agno.models.cerebras import CerebrasOpenAI
+
+agent = Agent(
+    model=CerebrasOpenAI(
+        id="llama-3.3-70b",
+        api_key="your-api-key-here"
+    ),
+    markdown=True
+)
+
+agent.print_response("write a two sentence horror story")
+```
+
+## Resources
+
+- [Cerebras Inference Documentation](https://inference-docs.cerebras.ai/introduction)
+- [Cerebras API Reference](https://inference-docs.cerebras.ai/api-reference/chat-completions)
+
+### SDK Examples
+- View more examples [here](../examples/models/cerebras_openai).

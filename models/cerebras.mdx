@@ -3,7 +3,7 @@ title: Cerebras
 description: Learn how to use Cerebras models in Agno.
 ---
 
-[Cerebras Inference](https://inference-docs.cerebras.ai/introduction) provides high-speed, low-latency AI model inference powered by Cerebras Wafer-Scale Engines and CS-3 systems. Agno integrates directly with the Cerebras Python SDK, allowing you to use state-of-the-art Llama models with a simple interface.
+[Cerebras Inference](https://inference-docs.cerebras.ai/introduction) provides high-speed, low-latency AI model inference powered by Cerebras Wafer-Scale Engines and CS-3 systems. Agno integrates directly with the Cerebras Python SDK, allowing you to use state-of-the-art models with a simple interface.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ from agno.agent import Agent
 from agno.models.cerebras import Cerebras
 
 agent = Agent(
-    model=Cerebras(id="llama-4-scout-17b-16e-instruct"),
+    model=Cerebras(id="llama-3.3-70b"),
     markdown=True,
 )
 
@@ -39,32 +39,64 @@ agent.print_response("write a two sentence horror story")
 
 ## Supported Models
 
-Cerebras currently supports the following models (see [docs](https://inference-docs.cerebras.ai/introduction) for the latest list):
+Cerebras currently supports the following production models (see [docs](https://inference-docs.cerebras.ai/models) for the latest list):
 
-| Model Name                      | Model ID                       | Parameters  | Knowledge     |
-| ------------------------------- | ------------------------------ | ----------- | ------------- |
-| Llama 4 Scout                   | llama-4-scout-17b-16e-instruct | 109 billion | August 2024   |
-| Llama 3.1 8B                    | llama3.1-8b                    | 8 billion   | March 2023    |
-| Llama 3.3 70B                   | llama-3.3-70b                  | 70 billion  | December 2023 |
-| DeepSeek R1 Distill Llama 70B*  | deepseek-r1-distill-llama-70b  | 70 billion  | December 2023 |
-
-\* DeepSeek R1 Distill Llama 70B is available in private preview.
+| Model Name       | Model ID        | Parameters  | Speed (tokens/s) |
+| :--------------- | :-------------- | :---------- | :--------------- |
+| Llama 3.1 8B     | `llama3.1-8b`   | 8 billion   | ~2200            |
+| Llama 3.3 70B    | `llama-3.3-70b` | 70 billion  | ~2100            |
+| OpenAI GPT OSS   | `gpt-oss-120b`  | 120 billion | ~3000            |
+| Qwen 3 32B       | `qwen-3-32b`    | 32 billion  | ~2600            |
 
 ## Configuration Options
 
 The `Cerebras` class accepts the following parameters:
 
-| Parameter     | Type           | Description                                         | Default                        |
-| ------------- | -------------- | --------------------------------------------------- | ------------------------------ |
-| `id`          | str            | Model identifier (e.g., "llama-4-scout-17b-16e-instruct") | **Required**                   |
-| `name`        | str            | Display name for the model                          | "Cerebras"                     |
-| `provider`    | str            | Provider name                                       | "Cerebras"                     |
-| `api_key`     | Optional[str]  | API key (falls back to `CEREBRAS_API_KEY` env var)  | None                           |
-| `max_tokens`  | Optional[int]  | Maximum tokens in the response                      | None                           |
-| `temperature` | float          | Sampling temperature                                | 0.7                            |
-| `top_p`       | float          | Top-p sampling value                                | 1.0                            |
-| `request_params` | Optional[Dict[str, Any]] | Additional request parameters           | None                           |
+| Parameter        | Type                     | Description                                         | Default      |
+| :--------------- | :----------------------- | :-------------------------------------------------- | :----------- |
+| `id`             | str                      | Model identifier (e.g., "llama-3.3-70b")            | **Required** |
+| `name`           | str                      | Display name for the model                          | "Cerebras"   |
+| `provider`       | str                      | Provider name                                       | "Cerebras"   |
+| `api_key`        | Optional[str]            | API key (falls back to `CEREBRAS_API_KEY` env var)  | None         |
+| `temperature`    | float                    | Sampling temperature                                | 0.7          |
+| `top_p`          | float                    | Top-p sampling value                                | 1.0          |
+| `request_params` | Optional[Dict[str, Any]] | Additional request parameters                       | None         |
 
+### Example with Custom Parameters
+
+```python
+from agno.agent import Agent
+from agno.models.cerebras import Cerebras
+
+agent = Agent(
+    model=Cerebras(
+        id="llama-3.3-70b",
+        temperature=0.7
+    ),
+    markdown=True
+)
+
+agent.print_response("Explain quantum computing in simple terms")
+```
+
+### Example with API Key
+
+If you need to pass the API key directly instead of using an environment variable:
+
+```python
+from agno.agent import Agent
+from agno.models.cerebras import Cerebras
+
+agent = Agent(
+    model=Cerebras(
+        id="llama-3.3-70b",
+        api_key="your-api-key-here"
+    ),
+    markdown=True
+)
+
+agent.print_response("write a two sentence horror story")
+```
 
 ## Resources
 
