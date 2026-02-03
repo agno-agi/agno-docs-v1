@@ -473,6 +473,7 @@
                   "observability/langwatch",
                   "observability/langsmith",
                   "observability/langtrace",
+                  "observability/maxim",
                   "observability/weave"
                 ]
               },
